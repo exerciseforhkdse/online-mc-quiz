@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="多單元線上 MC 題練習器">
+    <title>網上 MC 題練習器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="./config.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+    <main class="bg-white p-6 rounded-lg shadow-md max-w-md w-full">
+        <section id="menu-page">
+            <h1 class="text-2xl font-bold mb-2 text-center text-blue-600">網上 MC 題練習器</h1>
+            <p class="text-gray-500 text-center text-sm mb-6">每次從題庫隨機抽取 10 題</p>
+            <div class="space-y-3">
+                <button onclick="startQuiz('unit1')" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold p-4 rounded-lg border border-blue-200 text-left">📘 單元一：旅遊</button>
+                <button onclick="startQuiz('unit2')" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold p-4 rounded-lg border border-blue-200 text-left">📗 單元二：款待</button>
+                <button onclick="startQuiz('unit3')" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold p-4 rounded-lg border border-blue-200 text-left">📙 單元三：地理名勝</button>
+                <button onclick="startQuiz('unit4')" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold p-4 rounded-lg border border-blue-200 text-left">📕 單元四：客務關係及服務</button>
+            </div>
+        </section>
+
+        <section id="quiz-page" class="hidden">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <span id="unit-title" class="text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-1 rounded"></span>
+                <button onclick="showMenu()" class="text-xs text-gray-500 hover:text-gray-700 underline">✕ 返回目錄</button>
+            </div>
+            <div class="flex justify-between items-center mb-4 text-sm font-semibold">
+                <span id="quiz-mode">計分測驗</span>
+                <span id="timer" class="text-red-600" aria-live="polite">30 秒</span>
+            </div>
+            <h2 id="question" class="text-lg font-semibold mb-4 text-gray-800">正在載入題目...</h2>
+            <div id="options" class="space-y-2"></div>
+            <div id="explanation" class="mt-4 p-3 bg-blue-50 text-blue-800 rounded hidden border border-blue-200"></div>
+            <button id="next-btn" onclick="nextQuestion()" class="mt-4 w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 rounded hidden">下一題</button>
+        </section>
+
+        <section id="result-page" class="hidden text-center py-4">
+            <h2 class="text-2xl font-bold text-gray-800">🎉 測驗結束！</h2>
+            <p id="score" class="text-xl mt-4 text-gray-700 font-medium"></p>
+            <p id="time-used" class="mt-2 text-gray-600"></p>
+            <div id="full-score-message" class="hidden mt-5">
+                <p class="text-green-700 font-semibold mb-3">滿分！恭喜你！</p>
+                <img id="niulai-image" class="mx-auto max-h-72 rounded-lg shadow" alt="NiuLai" loading="lazy">
+            </div>
+            <div id="failed-message" class="hidden mt-5">
+                <p class="text-red-700 font-semibold mb-3">未達合格分數</p>
+                <img id="bao-image" class="mx-auto max-h-72 rounded-lg shadow" alt="Bao" loading="lazy">
+            </div>
+            <div id="wrong-review-message" class="hidden mt-5">
+                <p class="text-blue-700 font-semibold mb-3">請再完成一次答錯的題目，不計入分數。</p>
+                <button onclick="startWrongQuestionReview()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-3 rounded">重做答錯題目</button>
+            </div>
+            <div id="well-done-message" class="hidden mt-5">
+                <p class="text-green-700 font-semibold mb-3">Well done!</p>
+                <img id="review-image" class="mx-auto max-h-72 rounded-lg shadow" alt="NiuLai" loading="lazy">
+            </div>
+            <div class="mt-6 flex gap-2">
+                <button onclick="restartCurrentQuiz()" class="w-1/2 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-3 rounded">重新本單元</button>
+                <button onclick="showMenu()" class="w-1/2 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-3 rounded">返回目錄</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const CONFIG = window.QUIZ_CONFIG || { questionCount: 10, timeLimitSeconds: 30, passingScore: 0.5 };
+        const NIULAI_IMAGE_URL = "./niulai.jpeg";
+        const BAO_IMAGE_URL = "./bao.jpeg";
+        const UNIT_URLS = {
+            unit1: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRxRePFqWD83nEZSscAdIRWU3e0Ei3eCUTx8o43Ip7EEhHgPDfXUFeFHT0ygu-2fQp8q6dm-JHUO0ul/pub?gid=989784241&single=true&output=csv",
+            unit2: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRxRePFqWD83nEZSscAdIRWU3e0Ei3eCUTx8o43Ip7EEhHgPDfXUFeFHT0ygu-2fQp8q6dm-JHUO0ul/pub?gid=362203322&single=true&output=csv",
+            unit3: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRxRePFqWD83nEZSscAdIRWU3e0Ei3eCUTx8o43Ip7EEhHgPDfXUFeFHT0ygu-2fQp8q6dm-JHUO0ul/pub?gid=1914322543&single=true&output=csv",
+            unit4: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRxRePFqWD83nEZSscAdIRWU3e0Ei3eCUTx8o43Ip7EEhHgPDfXUFeFHT0ygu-2fQp8q6dm-JHUO0ul/pub?gid=1064688732&single=true&output=csv"
+        };
+        const UNIT_NAMES = { unit1: "單元一：旅遊", unit2: "單元二：款待", unit3: "單元三：地理名勝", unit4: "單元四：客務關係及服務" };
+        let currentUnitKey = "", quizData = [], currentQuestion = 0, score = 0;
+        let wrongQuestions = [], quizMode = "scored", questionTimer = null, quizStartTime = 0, elapsedSeconds = 0;
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let index = shuffled.length - 1; index > 0; index--) {
+                const randomIndex = Math.floor(Math.random() * (index + 1));
+                [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+            }
+            return shuffled;
+        }
+
+        function showPage(pageId) {
+            ["menu-page", "quiz-page", "result-page"].forEach(id => document.getElementById(id).classList.add("hidden"));
+            document.getElementById(pageId).classList.remove("hidden");
+        }
+
+        function showMenu() { showPage("menu-page"); }
+
+        function clearQuestionTimer() {
+            if (questionTimer) {
+                clearInterval(questionTimer);
+                questionTimer = null;
+            }
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes} 分 ${remainingSeconds} 秒`;
+        }
+
+        function startQuiz(unitKey) {
+            currentUnitKey = unitKey;
+            currentQuestion = 0;
+            score = 0;
+            wrongQuestions = [];
+            quizMode = "scored";
+            quizStartTime = Date.now();
+            elapsedSeconds = 0;
+            clearQuestionTimer();
+            document.getElementById("unit-title").innerText = UNIT_NAMES[unitKey];
+            document.getElementById("quiz-mode").innerText = "計分測驗";
+            document.getElementById("question").innerText = "正在載入題目...";
+            document.getElementById("options").innerHTML = "";
+            document.getElementById("next-btn").classList.add("hidden");
+            showPage("quiz-page");
+            fetchQuestionsFromCSV(UNIT_URLS[unitKey]);
+        }
+
+        function fetchQuestionsFromCSV(url) {
+            Papa.parse(url, {
+                download: true,
+                header: true,
+                skipEmptyLines: true,
+                complete: results => {
+                    const validQuestions = results.data.filter(item => item.question && item.optionA && item.optionB && Number.isInteger(Number(item.answer)));
+                    quizData = shuffleArray(validQuestions).slice(0, CONFIG.questionCount).map(item => ({
+                        question: item.question.trim(),
+                        options: [item.optionA, item.optionB, item.optionC, item.optionD].filter(Boolean),
+                        answer: Number(item.answer),
+                        explanation: item.explanation || ""
+                    }));
+                    if (quizData.length) loadQuiz();
+                    else document.getElementById("question").innerText = "該單元沒有可用題目。";
+                },
+                error: error => {
+                    console.error("CSV 解析失敗：", error);
+                    document.getElementById("question").innerText = "無法載入題目，請確認 CSV 連結或網路狀態。";
+                }
+            });
+        }
+
+        function loadQuiz() {
+            const current = quizData[currentQuestion];
+            document.getElementById("question").innerText = `${currentQuestion + 1} / ${quizData.length}. ${current.question}`;
+            document.getElementById("options").innerHTML = "";
+            document.getElementById("explanation").classList.add("hidden");
+            document.getElementById("next-btn").classList.add("hidden");
+            startQuestionTimer();
+            current.options.forEach((option, index) => {
+                const button = document.createElement("button");
+                button.innerText = option;
+                button.className = "w-full text-left p-3 border rounded hover:bg-blue-50 transition border-gray-300";
+                button.onclick = () => selectOption(index, button);
+                document.getElementById("options").appendChild(button);
+            });
+        }
+
+        function startQuestionTimer() {
+            clearQuestionTimer();
+            let remainingSeconds = CONFIG.timeLimitSeconds;
+            const timer = document.getElementById("timer");
+            timer.innerText = `${remainingSeconds} 秒`;
+            questionTimer = setInterval(() => {
+                remainingSeconds--;
+                timer.innerText = `${remainingSeconds} 秒`;
+                if (remainingSeconds <= 0) {
+                    clearQuestionTimer();
+                    selectOption(-1, null);
+                }
+            }, 1000);
+        }
+
+        function selectOption(selectedIndex, selectedButton) {
+            const current = quizData[currentQuestion];
+            const buttons = document.getElementById("options").children;
+            clearQuestionTimer();
+            Array.from(buttons).forEach(button => button.disabled = true);
+            if (selectedIndex === current.answer) {
+                selectedButton.classList.add("bg-green-100", "border-green-500", "text-green-800");
+                score++;
+            } else {
+                if (selectedButton) selectedButton.classList.add("bg-red-100", "border-red-500", "text-red-800");
+                if (buttons[current.answer]) buttons[current.answer].classList.add("bg-green-100", "border-green-500", "text-green-800");
+                if (quizMode === "scored") wrongQuestions.push(current);
+            }
+            if (current.explanation) {
+                const explanation = document.getElementById("explanation");
+                explanation.innerText = "💡 解析：" + current.explanation;
+                explanation.classList.remove("hidden");
+            }
+            document.getElementById("next-btn").classList.remove("hidden");
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) loadQuiz();
+            else showResult();
+        }
+
+        function showResult() {
+            clearQuestionTimer();
+            elapsedSeconds = Math.round((Date.now() - quizStartTime) / 1000);
+            showPage("result-page");
+            const isReview = quizMode === "wrong-review";
+            document.getElementById("score").innerText = isReview ? "答錯題重做完成，不計入分數。" : `你答對了 ${score} / ${quizData.length} 題！`;
+            document.getElementById("time-used").innerText = `完成時間：${formatTime(elapsedSeconds)}`;
+            document.getElementById("full-score-message").classList.toggle("hidden", isReview || score !== quizData.length);
+            document.getElementById("failed-message").classList.toggle("hidden", isReview || score / quizData.length >= CONFIG.passingScore);
+            document.getElementById("wrong-review-message").classList.toggle("hidden", isReview || wrongQuestions.length === 0);
+            document.getElementById("well-done-message").classList.toggle("hidden", !isReview);
+            if (!isReview && score === quizData.length) document.getElementById("niulai-image").src = NIULAI_IMAGE_URL;
+            if (!isReview && score / quizData.length < CONFIG.passingScore) document.getElementById("bao-image").src = BAO_IMAGE_URL;
+            if (isReview) document.getElementById("review-image").src = NIULAI_IMAGE_URL;
+        }
+
+        function startWrongQuestionReview() {
+            quizData = shuffleArray(wrongQuestions);
+            currentQuestion = 0;
+            score = 0;
+            quizMode = "wrong-review";
+            quizStartTime = Date.now();
+            elapsedSeconds = 0;
+            document.getElementById("quiz-mode").innerText = "答錯題重做（不計分）";
+            showPage("quiz-page");
+            loadQuiz();
+        }
+
+        function restartCurrentQuiz() { startQuiz(currentUnitKey); }
+    </script>
+</body>
+</html>
