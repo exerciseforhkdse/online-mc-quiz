@@ -12,8 +12,8 @@
 <body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
     <main class="bg-white p-6 rounded-lg shadow-md max-w-xl w-full">
         <section id="menu-page">
-            <h1 class="text-2xl font-bold mb-2 text-center text-blue-600">網上 MC 題練習器</h1>
-            <p class="text-gray-500 text-center text-sm mb-6">每次從題庫隨機抽取 10 題</p>
+            <h1 class="text-2xl font-bold mb-2 text-center text-blue-600">網上旅遊與款待 MC 題練習器</h1>
+            <p class="text-gray-500 text-center text-sm mb-6">每次從教科書MC題目庫隨機抽取10題</p>
             <div class="space-y-3">
                 <button onclick="startQuiz('unit1')" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold p-4 rounded-lg border border-blue-200 text-left">📘 單元一：旅遊</button>
                 <button onclick="startQuiz('unit2')" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold p-4 rounded-lg border border-blue-200 text-left">📗 單元二：款待</button>
@@ -21,8 +21,8 @@
                 <button onclick="startQuiz('unit4')" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold p-4 rounded-lg border border-blue-200 text-left">📕 單元四：客務關係及服務</button>
             </div>
             <div class="mt-6 border-t pt-5">
-                <h2 class="text-lg font-bold text-gray-800 mb-2">DSE MC 練習</h2>
-                <p class="text-sm text-gray-500 mb-3">選擇 DSE 全科測驗或分類練習</p>
+                <h2 class="text-lg font-bold text-gray-800 mb-2">DSE THS MC 練習</h2>
+                <p class="text-sm text-gray-500 mb-3">温習模式與測驗模式</p>
                 <button onclick="showDseMenu()" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold p-4 rounded-lg border border-indigo-200 text-left">📝 開始 DSE MC 練習</button>
             </div>
         </section>
@@ -31,11 +31,6 @@
             <div class="flex justify-between items-center mb-5 border-b pb-3">
                 <h1 class="text-2xl font-bold text-indigo-700">DSE MC 練習</h1>
                 <button onclick="showMenu()" class="text-xs text-gray-500 hover:text-gray-700 underline">返回主目錄</button>
-            </div>
-            <div class="mb-6">
-                <h2 class="text-lg font-semibold text-gray-800 mb-2">DSE 測驗模式</h2>
-                <p class="text-sm text-gray-500 mb-3">每次隨機抽取 30 題：單元一至五分別抽取 9、8、5、3、5 題。</p>
-                <button onclick="startDseQuiz()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold p-4 rounded-lg">開始 30 題全科測驗</button>
             </div>
             <div>
                 <h2 class="text-lg font-semibold text-gray-800 mb-2">DSE 分類練習</h2>
@@ -47,6 +42,11 @@
                     <button onclick="startDseExercise('unit4')" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold p-3 rounded-lg border border-blue-200 text-left">單元四：客務關係及服務（10 題）</button>
                     <button onclick="startDseExercise('unit5')" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold p-3 rounded-lg border border-blue-200 text-left">單元五：旅遊與款待業趨勢及議題（10 題）</button>
                 </div>
+            </div>
+            <div class="mt-6 border-t pt-5">
+                <h2 class="text-lg font-semibold text-gray-800 mb-2">DSE 測驗模式</h2>
+                <p class="text-sm text-gray-500 mb-3">各單元題目比例參考公開試</p>
+                <button onclick="startDseQuiz()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold p-4 rounded-lg">開始 30 題全科測驗</button>
             </div>
         </section>
 
